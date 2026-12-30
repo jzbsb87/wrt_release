@@ -30,6 +30,17 @@ sync_sparse_packages_to_feed_dir() {
         return 1
     fi
 
+    # 固定 Passwall 版本，避免上游更新导致补丁失效
+    if [[ "$repo_url" == "https://github.com/Openwrt-Passwall/openwrt-passwall.git" ]]; then
+        local passwall_commit="7a5a287980a334741cd4204022b9b18bbd5a7442"
+        if ! git_retry -C "$tmp_dir" fetch --depth 1 origin "$passwall_commit" ||
+           ! git_retry -C "$tmp_dir" checkout --detach FETCH_HEAD; then
+            echo "错误：Passwall 固定版本检出失败" >&2
+            rm -rf "$tmp_dir"
+            return 1
+        fi
+    fi
+
     if ! git_retry -C "$tmp_dir" sparse-checkout set "${packages[@]}"; then
         echo "错误：配置 $repo_label 稀疏检出目录失败" >&2
         rm -rf "$tmp_dir"
