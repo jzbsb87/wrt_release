@@ -154,6 +154,9 @@ disable_netwiz_proxy_wakeup() {
         return 1
     fi
 
+    # 清除 NetWiz 唤醒函数中空白行的空格
+    sed -i '/^wakeup_apps() {$/,/^}$/s/^[[:blank:]]*$//' "$rpcd/netwiz_dev" || return 1
+
     # 两个入口必须一起匹配，避免上游漂移时只修改其中一个。
     if patch "${patch_args[@]}" --reverse --force --dry-run <"$patch_file" >/dev/null 2>&1; then
         return 0
